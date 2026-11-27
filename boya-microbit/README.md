@@ -1,7 +1,8 @@
-# Boya «Aguas Vivas» para micro:bit
+# Boya «Aguas Vivas» para micro:bit (maqueta)
 
-Boya de 10 cm para el proyecto Do Your Bit: guía a las aguas vivas lejos de la costa con
-**luz azul**, **sonidos graves + vibración**, y solo se enciende **cuando está oscuro**.
+Boya de 10 cm para la maqueta del proyecto Do Your Bit. Es un vaso liso con tapa: adentro se
+guarda todo suelto (micro:bit, placa de expansión, vibrador, cables) y el cable USB sale por
+una ranura del costado.
 
 ![Boya](vista_boya.png)
 ![Corte](vista_corte.png)
@@ -10,12 +11,13 @@ Boya de 10 cm para el proyecto Do Your Bit: guía a las aguas vivas lejos de la 
 
 | Archivo | Para qué |
 |---|---|
-| `boya_base.stl` | Casco (se imprime tal cual, fondo plano sobre la cama) |
+| `boya_base.stl` | Vaso con la ranura USB (se imprime tal cual) |
 | `boya_tapa.stl` | Tapa con cono y farol (se imprime tal cual, sin soportes) |
 | `boya.scad` | Modelo editable en OpenSCAD (medidas arriba del archivo) |
 | `boya.js` | Programa para la micro:bit (MakeCode → JavaScript) |
 
-Medidas: Ø 100 mm × 104 mm de alto (111 mm de ancho contando la argolla).
+Medidas: Ø 100 mm × 107 mm de alto. Adentro: piso plano de Ø 89 mm (Ø 95 mm más arriba) y
+unos 60 mm de alto libre en el centro.
 
 ## Impresión
 
@@ -23,26 +25,23 @@ Medidas: Ø 100 mm × 104 mm de alto (111 mm de ancho contando la argolla).
 - La tapa queda mejor en blanco o translúcido para que se vea la luz.
 - Si la tapa entra muy justa o muy floja, cambiar `holgura` en `boya.scad`.
 
-## Qué va adentro
+## Armado
 
-1. **Vibrador** (motor tipo moneda de 10 mm): en el aro del piso, pegado con su adhesivo.
-   Si es un módulo más grande, se pega con cinta doble faz en el piso al lado.
-2. **Portapilas 2×AAA**: en el corral del piso (hueco de 56 × 28 mm).
-3. **micro:bit**: acostada sobre los apoyos, con la pantalla hacia arriba y el conector
-   dorado hacia el lado contrario al vibrador. Queda lugar para pinzas cocodrilo.
-4. **LED azul de 5 mm**: se mete desde adentro en el agujero de la punta del farol.
+1. Apoyar la placa de expansión con la micro:bit en el piso del vaso (cinta doble faz si se mueve).
+2. Pegar el vibrador contra la pared o el piso del vaso.
+3. Pasar el cable USB por la ranura (14 mm de ancho, abierta hacia arriba: sirve a cualquier altura).
+4. Opcional: LED azul de 5 mm en el agujero de la punta del farol, desde adentro.
+5. Calzar la tapa.
 
-## Conexiones
+## Conexiones (en los pines de la placa de expansión)
 
-| micro:bit | Va a |
+| Pin | Va a |
 |---|---|
 | P1 | Señal del módulo vibrador |
-| P2 | Pata larga del LED azul, con resistencia de 100 Ω |
-| 3V | Alimentación del módulo vibrador |
-| GND | GND del vibrador y pata corta del LED |
+| P2 | LED azul (pata larga, con resistencia de 100 Ω) |
+| 3V / GND | Alimentación del vibrador y pata corta del LED |
 
-**Importante:** el motor no se conecta directo al pin (pide más corriente de la que el pin
-puede dar). Usar un módulo vibrador con transistor o un transistor aparte.
+El motor suelto no se conecta directo al pin: usar un módulo vibrador (con transistor).
 
 ## Programa
 
@@ -51,10 +50,3 @@ y descargar a la micro:bit (V2, por el parlante).
 
 - **Botón A**: cambia entre *siempre encendida* (S) y *automático* (A, solo trabaja con poca luz).
 - **Botón B**: sonido sí / no.
-- `UMBRAL_LUZ` regula qué tan oscuro tiene que estar en modo automático.
-
-## Si va al agua
-
-Flota con la unión de la tapa por encima del agua, pero **no es estanca**: las ventanas del
-farol están abiertas y el PLA impreso puede filtrar. Para una prueba en agua, barnizar el casco
-por dentro o meter la electrónica en una bolsa con cierre, y sellar la tapa con cinta.

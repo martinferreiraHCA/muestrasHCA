@@ -2,6 +2,7 @@
 // Pegar en https://makecode.microbit.org  →  JavaScript. Se puede volver a Bloques.
 //
 // Conexiones:
+//   (en los pines de la placa de expansión)
 //   P1  → señal del módulo vibrador (con transistor)   |  GND → GND
 //   P2  → LED azul (pata larga, con resistencia de 100 Ω) |  pata corta → GND
 //   Sonido: parlante propio de la micro:bit V2
