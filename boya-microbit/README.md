@@ -1,7 +1,8 @@
 # Base redonda para la boya «Aguas Vivas» (micro:bit)
 
-Vaso liso de Ø 84 mm × 45 mm para la maqueta del proyecto Do Your Bit. Adentro se apoya la
-micro:bit con su placa de expansión, el vibrador y los cables; el cable USB sale por la ranura.
+Vaso de Ø 84 mm × 45 mm para la maqueta del proyecto Do Your Bit. Adentro tiene dos postes con
+ranura donde la micro:bit se calza parada, entrando desde arriba; debajo (20 mm) y a los lados
+queda lugar para el vibrador y los cables. El cable USB sale por la ranura del costado.
 
 ![Base](vista_boya.png)
 
@@ -13,9 +14,10 @@ micro:bit con su placa de expansión, el vibrador y los cables; el cable USB sal
 
 - Interior: piso plano de Ø 80 mm, 43 mm de alto. Ranura USB de 14 mm, abierta hacia arriba.
 - Impresión: PLA, capa 0,2 mm, **sin soportes** y sin balsa, apoyada sobre el fondo.
+- Si la micro:bit entra floja o apretada, cambiar `mb_ranura`; la altura a la que queda es `mb_z`.
 - Si hace falta más lugar, subir `R` o `h_base` en `boya.scad`.
 
-## Conexiones (en los pines de la placa de expansión)
+## Conexiones
 
 | Pin | Va a |
 |---|---|

@@ -1,6 +1,7 @@
 // Base redonda para la boya "Aguas Vivas"  —  proyecto Do Your Bit
 // Un vaso liso de Ø 84 mm × 45 mm, SIN soportes.
-// Adentro se apoya la micro:bit con su placa de expansión, el vibrador y los cables.
+// Adentro tiene dos postes con ranura donde se calza la micro:bit parada;
+// debajo y a los lados queda lugar para el vibrador y los cables.
 //
 // "base" = pieza para imprimir | "vista" = con placas de referencia
 pieza = "base";
@@ -17,8 +18,11 @@ chaflan  = 2;     // chaflán del fondo (evita "pata de elefante")
 usb_ancho = 14;
 usb_z     = 5;    // altura desde la mesa donde empieza la ranura
 
-// ---------- Placas de referencia (no se imprimen) ----------
-exp_x = 60; exp_y = 45; exp_h = 15;   // placa de expansión (cambiar por la real)
+// ---------- Soporte de la micro:bit (parada, entra desde arriba) ----------
+mb_ancho  = 52.4; // ancho de la placa con juego
+mb_ranura = 2.0;  // ancho de la ranura (la placa mide 1,6 mm)
+mb_z      = 20;   // altura del borde de abajo de la placa sobre el piso (lugar para cables)
+mb_agarre = 2.2;  // cuánto entra cada borde de la placa en la ranura
 
 module base() {
     difference() {
@@ -32,8 +36,16 @@ module base() {
     }
 }
 
-color("gold") base();
-if (pieza == "vista") {
-    color("dimgray") translate([-exp_x/2,-exp_y/2,pared]) cube([exp_x,exp_y,exp_h]);
-    color("green") translate([-26,-0.8,pared+exp_h-6]) cube([52,1.6,43]);
+module soporte_microbit() {
+    // dos postes con ranura; la placa apoya en el fondo de la ranura
+    for (s = [-1,1]) scale([s,1,1]) difference() {
+        translate([mb_ancho/2-mb_agarre, -3.5, 0]) cube([6, 7, h_base]);
+        translate([0, -mb_ranura/2, pared+mb_z]) cube([mb_ancho/2, mb_ranura, h_base]);
+        // boca en V para que entre fácil
+        translate([0, 0, h_base]) rotate([0,90,0]) cylinder(d=5, h=mb_ancho/2, $fn=4);
+    }
 }
+
+color("gold") { base(); soporte_microbit(); }
+if (pieza == "vista")
+    color("green") translate([-26,-0.8,pared+mb_z]) cube([52,1.6,43]);
