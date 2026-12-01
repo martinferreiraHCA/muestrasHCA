@@ -1,92 +1,65 @@
 // Boya "Aguas Vivas" para maqueta  —  proyecto Do Your Bit
-// Diámetro 100 mm, alto ~107 mm. Dos piezas: BASE (vaso liso) y TAPA (cono + farol).
+// Versión chica y fácil de imprimir: Ø 84 mm, alto ~84 mm, SIN soportes.
+// Dos piezas lisas: BASE (vaso) y TAPA (cono).
 // Adentro va todo suelto: micro:bit + placa de expansión + vibrador + cables.
-// La base tiene una ranura lateral para el cable USB.
 //
 // Elegir qué pieza exportar:  "base" | "tapa" | "conjunto" | "corte"
 pieza = "conjunto";
 
 $fn = 96;
 
-// ---------- Medidas generales ----------
-R        = 50;    // radio exterior (boya de 10 cm)
-pared    = 2.4;
-h_base   = 50;    // alto del vaso
-r_fondo  = 46;    // radio del fondo plano
-h_chafl  = 4;     // chaflán inferior
+// ---------- Medidas (cambiar acá si hace falta más lugar) ----------
+R        = 42;    // radio exterior  → diámetro 84 mm
+pared    = 2;
+h_base   = 45;    // alto del vaso
+chaflan  = 2;     // chaflán del fondo (evita "pata de elefante")
 
-r_torre  = 20;    // radio exterior del farol
-z_cono   = h_base + 2 + (R - r_torre);      // cono a 45°
-z_torre  = z_cono + 10;                     // alto del farol
-r_punta  = 4.5;
-z_punta  = z_torre + (r_torre - r_punta);   // techo a 45°
+r_punta  = 5;     // punta plana del cono
 d_led    = 5.2;   // agujero para LED azul de 5 mm (0 = sin agujero)
 
-holgura  = 0.2;   // juego entre tapa y base
-h_labio  = 6;     // cuánto entra la tapa en la base
+holgura  = 0.25;  // juego entre tapa y base
+h_labio  = 5;     // cuánto entra la tapa en la base
 
 // ---------- Ranura para el cable USB ----------
-usb_ancho = 14;   // entra la ficha micro-USB con su capuchón
-usb_z     = 6;    // altura desde la mesa donde empieza la ranura
+usb_ancho = 14;
+usb_z     = 5;    // altura desde la mesa donde empieza la ranura
 
 // ---------- Placas de referencia (solo para ver si entran, no se imprimen) ----------
 exp_x = 60; exp_y = 45; exp_h = 15;   // placa de expansión (cambiar por la real)
 mb_vertical = true;                   // micro:bit parada en la expansión
 
+h_tapa  = h_base + 2;
+z_punta = h_tapa + (R - r_punta);     // cono a 45°
+
 // =====================================================
-module perfil_base_ext() {
-    polygon([[-r_fondo,0],[r_fondo,0],[R,h_chafl],[R,h_base],[-R,h_base],[-R,h_chafl]]);
-}
-module perfil_tapa_ext() {
-    polygon([[-R,h_base],[R,h_base],[R,h_base+2],[r_torre,z_cono],[r_torre,z_torre],
-             [r_punta,z_punta],[-r_punta,z_punta],[-r_torre,z_torre],[-r_torre,z_cono],[-R,h_base+2]]);
-}
-module medio() { intersection() { children(); translate([0,-500]) square([500,1000]); } }
-
-module cascara_base_2d() {
-    medio() difference() {
-        perfil_base_ext();
-        hull() { offset(delta=-pared) perfil_base_ext();
-                 translate([0,10]) offset(delta=-pared) perfil_base_ext(); }
-        // borde superior en chaflán: la tapa se centra sola
-        polygon([[R-pared-holgura, h_base-pared-holgura],[R+1,h_base+1],[R+1,h_base+2],
-                 [0,h_base+2],[0,h_base-pared-holgura]]);
-    }
-}
-module cascara_tapa_2d() {
-    medio() {
-        difference() {
-            perfil_tapa_ext();
-            offset(delta=-pared) perfil_tapa_ext();
-            translate([-(R-pared), h_base-10]) square([2*(R-pared), 10+pared+0.1]);
-        }
-        // labio que entra en la base + asiento en chaflán
-        polygon([[R-pared-holgura-2.2, h_base-h_labio],[R-pared-holgura, h_base-h_labio],
-                 [R-pared-holgura, h_base-pared-holgura],[R, h_base],[R, h_base+2],
-                 [R-pared-holgura-2.2, h_base+2]]);
-    }
-}
-
 module base() {
     difference() {
-        rotate_extrude() cascara_base_2d();
+        // vaso
+        rotate_extrude() polygon([[0,0],[R-chaflan,0],[R,chaflan],[R,h_base],[0,h_base]]);
+        translate([0,0,pared]) cylinder(r=R-pared, h=h_base);
+        // borde superior en chaflán a 45°: ahí asienta y se centra la tapa
+        rotate_extrude() polygon([[R-pared-holgura-1, h_base-pared-holgura-1],[R+1,h_base+1],
+                                  [R-pared-holgura-1, h_base+1]]);
         // ranura USB: abierta hacia arriba, el cable entra de costado
-        translate([-usb_ancho/2, 0, usb_z]) hull() {
-            translate([usb_ancho/2, R-10, usb_ancho/2]) rotate([-90,0,0]) cylinder(d=usb_ancho, h=20);
-            translate([0, R-10, h_base]) cube([usb_ancho, 20, 1]);
+        hull() {
+            translate([0, R-10, usb_z+usb_ancho/2]) rotate([-90,0,0]) cylinder(d=usb_ancho, h=20);
+            translate([-usb_ancho/2, R-10, h_base]) cube([usb_ancho, 20, 1]);
         }
     }
 }
 
-module ventana() {
-    rotate([90,0,0]) translate([0,0,-R]) linear_extrude(R)
-        polygon([[-6,z_cono+2],[6,z_cono+2],[6,z_torre-5],[0,z_torre+1],[-6,z_torre-5]]);
-}
 module tapa() {
+    ri = R - pared - holgura;         // radio exterior del labio
     difference() {
-        rotate_extrude() cascara_tapa_2d();
-        for (a = [45:90:359]) rotate([0,0,a]) ventana();
-        if (d_led > 0) translate([0,0,z_torre]) cylinder(d=d_led, h=50);
+        rotate_extrude() difference() {
+            // cono + aro + labio (el labio arranca con chaflán a 45°: sin soportes)
+            polygon([[0,h_base-h_labio],[ri,h_base-h_labio],[ri,h_base-pared-holgura],
+                     [R,h_base],[R,h_tapa],[r_punta,z_punta],[0,z_punta]]);
+            // hueco interior
+            polygon([[0,h_base-h_labio-1],[ri-pared,h_base-h_labio-1],[ri-pared,h_tapa],
+                     [0, h_tapa + (ri-pared)]]);
+        }
+        if (d_led > 0) translate([0,0,h_tapa]) cylinder(d=d_led, h=R+10);
     }
 }
 
